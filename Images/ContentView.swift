@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import AVFAudio
 
 struct ContentView: View {
     
@@ -13,6 +14,15 @@ struct ContentView: View {
     @State private var imageName = ""
     @State private var lastMessageNumber = -1
     @State private var lastImageNumber = -1
+    
+    @State private var auidoPlayer: AVAudioPlayer!
+    @State private var lastSoundNumber = -1
+    
+    @State private var soundIsOn = true
+    
+
+    let numberOfImages = 10
+    let numberOfSound = 6
     
     var body: some View {
         
@@ -38,42 +48,79 @@ struct ContentView: View {
             Spacer()
             
             
-            Button("Show Message"){
-                //constants run faster than variables
-                let messages = ["You Are Awsome",
-                                "You are Great",
-                                "Fabulous? That's You!",
-                                "You Are Bonita",
-                                "You Have Mad Skills",
-                                "YOU ARE EVIL >:3"
-                                ,"You Make Me Smile",]
+            HStack {
                 
-                var messageNumeber = Int.random(in: 0...messages.count-1)
-                while messageNumeber == lastMessageNumber {
-                    messageNumeber = Int.random(in: 0...messages.count-1)
-                }
+                Text("Sound On:")
+                Toggle("", isOn: $soundIsOn)
+                    .labelsHidden()
+                    .onChange(of: soundIsOn, {
+                        if auidoPlayer != nil && auidoPlayer.isPlaying{
+                            auidoPlayer.stop()
+                        }
+                    })
                 
+                Spacer()
                 
-                message = messages[messageNumeber]
-                lastMessageNumber = messageNumeber
+                Button("Show Message"){
+                    //constants run faster than variables
+                    let messages = ["You Are Awsome",
+                                    "You are Great",
+                                    "Fabulous? That's You!",
+                                    "You Are Bonita",
+                                    "You Have Mad Skills",
+                                    "YOU ARE EVIL >:3"
+                                    ,"You Make Me Smile",]
+                    
+                    lastMessageNumber = nonRepeatingRandom(lastNumber: lastMessageNumber, upperBound: messages.count-1)
+                    
+                    message = messages[lastMessageNumber]
+                    
+                    lastImageNumber = nonRepeatingRandom(lastNumber: lastImageNumber, upperBound: numberOfImages-1)
+                    
+                    imageName = "image\(lastImageNumber)"
+                    
+                    lastSoundNumber = nonRepeatingRandom(lastNumber: lastSoundNumber, upperBound: numberOfSound-1)
+                    if soundIsOn{
+                        playSound(soundName: "sound\(lastSoundNumber)")
+                    }
+         }
                 
-                var imageNumber = Int.random(in: 0...9)
-                while imageNumber == lastImageNumber {
-                    imageNumber = Int.random(in: 0...9)
-                }
-                
-                imageName = "image\(imageNumber)"
-                lastImageNumber = imageNumber
-                
-                
+                .buttonStyle(.borderedProminent)
+                .font(.title2)
             }
-            
-            .buttonStyle(.borderedProminent)
-            .font(.title2)
             
         }
         .padding()
     }
+    
+    func playSound(soundName: String){
+        
+        if auidoPlayer != nil && auidoPlayer.isPlaying{
+            auidoPlayer.stop()
+        }
+        guard let soundFile = NSDataAsset(name: soundName) else {
+            print (" ={ Could not read file \(soundName) ")
+            return
+        }
+                        
+        do{
+            auidoPlayer = try AVAudioPlayer(data: soundFile.data)
+            auidoPlayer.play()
+        }catch{
+            print (" ={ Error: \(error.localizedDescription) creating audioPlayer")                }
+    }
+    
+    func nonRepeatingRandom(lastNumber: Int, upperBound: Int) -> Int{
+        
+        var newNumber: Int
+        
+        repeat{
+
+            newNumber = Int.random(in: 0...upperBound)
+        }while newNumber == lastImageNumber
+        
+        return newNumber
+            }
 }
 
 #Preview {
